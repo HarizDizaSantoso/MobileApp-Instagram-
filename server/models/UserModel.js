@@ -1,4 +1,5 @@
 const {database} = require("../config/mongoDB"); 
+const bcrypt = require("bcryptjs")
 
 class UserModel {
   static collection() {
@@ -31,7 +32,12 @@ class UserModel {
       throw new Error("Email already registered")
     }
 
-    const result = await this.collection().insertOne(newUser)
+    const hashPassword = await bcrypt.hash(password, 10)
+
+    const result = await this.collection().insertOne({
+      ...newUser,
+      password: hashPassword
+    })
     return {...newUser, _id: result.insertedId}
   }
 }
