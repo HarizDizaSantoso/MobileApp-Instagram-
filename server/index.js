@@ -2,8 +2,16 @@ const { ApolloServer } = require("@apollo/server");
 const { startStandaloneServer } = require("@apollo/server/standalone");
 
 const server = new ApolloServer({
-  typeDefs,
-  resolvers,
+  typeDefs: `
+    type Query {
+      hello: String
+    }
+  `,
+  resolvers: {
+    Query: {
+      hello: () => "Hello, world!",
+    },
+  },
 });
 
 async function startServer() {
@@ -13,3 +21,5 @@ async function startServer() {
 
   console.log(`🚀  Server ready at: ${url}`);
 }
+
+startServer();
