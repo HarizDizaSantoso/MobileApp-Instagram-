@@ -15,6 +15,7 @@ const typeDefs = `#graphql
 
   type Mutation {
     register(name: String, username:String, email: String, password: String): User
+    login(email: String, password: String): String
   }
 `
 
@@ -24,8 +25,13 @@ const resolvers = {
       const {name, username, email, password} = args
 
       const newUser = {name, username, email, password}
-      const result = await UserModel.create(newUser)
+      const result = await UserModel.register(newUser)
       return result
+    },
+
+    login: async (_, {email, password}) => {
+      const token = await UserModel.login(email, password)
+      return token
     }
   }
 }
