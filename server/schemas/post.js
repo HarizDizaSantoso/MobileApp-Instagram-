@@ -4,25 +4,54 @@ const typeDefs = `#graphql
   type Posts {
     _id: ID
     content: String
-    tags : [String]
+    tags: [String]
     imgUrl: String
     authorId: ID
     comments: [Comments] 
     likes: [Likes]
-    createdAt: Date
-    updatedAt: Date
+    createdAt: String
+    updatedAt: String
   }
 
   type Comments {
     content: String
     username: String
-    createdAt: Date
-    updatedAt: Date
+    createdAt: String
+    updatedAt: String
   }
 
   type Likes {
     username: String
-    createdAt: Date
-    updatedAt: Date
+    createdAt: String
+    updatedAt: String
+  }
+
+  type Mutation {
+    addPost(content: String, tags: [String], imgUrl: String): Posts
   }
 `
+
+const resolvers = {
+  Mutation: {
+    addPost: async (_, {content, tags, imgUrl}, {authentication}) => {
+      const user = await authentication()
+
+      const newPost = {
+        content,
+        tags,
+        imgUrl,
+        authorId: user._id,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }
+
+      await PostModel.addPost(newPost)
+      return newPost
+    }
+  }
+}
+
+module.exports = {
+  postTypeDefs: typeDefs,
+  postResolvers: resolvers,
+}

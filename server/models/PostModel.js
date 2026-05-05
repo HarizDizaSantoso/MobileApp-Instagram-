@@ -1,10 +1,21 @@
-// const {database} = require("../config/mongoDB")
+const {database} = require("../config/mongoDB")
 
 
-// class PostModel {
+class PostModel {
+  static collection() {
+    return database.collection("posts")
+  }
 
-// }
+  static async addPost (newPost) {
+    const {content, authorId} = newPost
 
-// module.exports = {
-//   PostModel
-// }
+    if(!content) throw new Error("Content is required")
+    if(!authorId) throw new Error("Unauthorized")
+
+    await this.collection().insertOne(newPost)
+    return newPost
+  }
+}
+
+module.exports = 
+  PostModel

@@ -3,10 +3,11 @@ const { ApolloServer } = require("@apollo/server");
 const { startStandaloneServer } = require("@apollo/server/standalone");
 const { userTypeDefs, userResolvers } = require("./schemas/user");
 const authentication = require("./middlewares/authentication");
+const { postTypeDefs, postResolvers } = require("./schemas/post");
 
 const server = new ApolloServer({
-  typeDefs: [userTypeDefs],
-  resolvers:[userResolvers]
+  typeDefs: [userTypeDefs, postTypeDefs],
+  resolvers:[userResolvers, postResolvers]
 });
 
 async function startServer() {
