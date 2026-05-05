@@ -1,3 +1,5 @@
+//User pada line 19 itu adalah output / response untuk user
+
 const UserModel = require("../models/UserModel");
 
 const typeDefs = `#graphql
@@ -6,7 +8,6 @@ const typeDefs = `#graphql
     name: String
     username: String
     email: String
-    password: String
   }
 
   type Query {
@@ -14,7 +15,7 @@ const typeDefs = `#graphql
   }
 
   type Mutation {
-    register(name: String, username:String, email: String, password: String): User
+    register(name: String, username:String, email: String, password: String): User 
     login(email: String, password: String): String
   }
 `

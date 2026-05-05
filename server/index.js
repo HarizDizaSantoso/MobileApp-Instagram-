@@ -17,3 +17,6 @@ async function startServer() {
 }
 
 startServer();
+
+
+// Context adalah function yang berjalan setiap ada request ke server

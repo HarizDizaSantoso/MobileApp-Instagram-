@@ -1,6 +1,6 @@
+const { hashPassword, comparePassword } = require("../helpers/bcrypt");
+const { signToken } = require("../helpers/jwt");
 const { database } = require("../config/mongoDB");
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 
 class UserModel {
   static collection() {
@@ -14,7 +14,7 @@ class UserModel {
     if (!email) throw new Error("Email is required");
     if (!password) throw new Error("Password is required");
 
-    if (password < 6) {
+    if (password.length < 6) {
       throw new Error("Password must be at least 5 characters");
     }
 
@@ -33,11 +33,11 @@ class UserModel {
       throw new Error("Email already registered");
     }
 
-    const hashPassword = await bcrypt.hash(password, 10);
+    const hash = hashPassword(password)
 
     const result = await this.collection().insertOne({
       ...newUser,
-      password: hashPassword,
+      password: hash,
     });
     return { ...newUser, _id: result.insertedId };
   }
@@ -49,13 +49,11 @@ class UserModel {
     const user = await this.collection().findOne({ email });
     if (!user) throw new Error("Invalid email or password");
 
-    const validPass = await bcrypt.compare(password, user.password);
+    const validPass = comparePassword(password, user.password);
     if (!validPass) throw new Error("Invalid email or password");
 
-    const token = jwt.sign(
-      { _id: user._id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" },
+    const token = signToken(
+      { _id: user._id, email: user.email }
     );
 
     return token;
@@ -63,3 +61,6 @@ class UserModel {
 }
 
 module.exports = UserModel;
+
+
+// "i" pada option artinya inCaseSensitive
