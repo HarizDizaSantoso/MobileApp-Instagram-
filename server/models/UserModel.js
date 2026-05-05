@@ -42,21 +42,35 @@ class UserModel {
     return { ...newUser, _id: result.insertedId };
   }
 
-  static async login(email, password) {
-    if (!email) throw new Error("Email is required");
+  static async login(username, password) {
+    if (!username) throw new Error("Username is required");
     if (!password) throw new Error("Password is required");
 
-    const user = await this.collection().findOne({ email });
-    if (!user) throw new Error("Invalid email or password");
+    const user = await this.collection().findOne({ username });
+    if (!user) throw new Error("Invalid username or password");
 
     const validPass = comparePassword(password, user.password);
-    if (!validPass) throw new Error("Invalid email or password");
+    if (!validPass) throw new Error("Invalid username or password");
 
     const token = signToken(
-      { _id: user._id, email: user.email }
+      { _id: user._id, username: user.username }
     );
 
     return token;
+  }
+
+  static async getAllUsers(name = "", username = "") {
+    const users = await this.collection().find({
+      name: {
+        $regex: name,
+        $options: "i"
+      },
+      username: {
+        $regex: username,
+        $options: "i"
+      }
+    }).toArray()
+    return users;
   }
 }
 

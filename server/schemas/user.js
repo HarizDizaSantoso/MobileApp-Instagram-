@@ -12,15 +12,25 @@ const typeDefs = `#graphql
 
   type Query {
     user: [User]
+    searchUser(name: String, username: String): [User]
   }
 
   type Mutation {
     register(name: String, username:String, email: String, password: String): User 
-    login(email: String, password: String): String
+    login(username: String, password: String): String
   }
 `
 
 const resolvers = {
+  Query: {
+    searchUser: async (_, args) => {
+      const {name, username} = args
+
+      const searchResult = await UserModel.getAllUsers(name, username)
+      return searchResult
+    }
+  },
+
   Mutation: {
     register: async (_, args) => {
       const {name, username, email, password} = args
@@ -30,8 +40,8 @@ const resolvers = {
       return result
     },
 
-    login: async (_, {email, password}) => {
-      const token = await UserModel.login(email, password)
+    login: async (_, {username, password}) => {
+      const token = await UserModel.login(username, password)
       return token
     }
   }
