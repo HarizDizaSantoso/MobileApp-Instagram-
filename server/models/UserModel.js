@@ -1,6 +1,7 @@
 const { hashPassword, comparePassword } = require("../helpers/bcrypt");
 const { signToken } = require("../helpers/jwt");
 const { database } = require("../config/mongoDB");
+const {ObjectId} = require("mongodb")
 
 class UserModel {
   static collection() {
@@ -59,7 +60,7 @@ class UserModel {
     return token;
   }
 
-  static async getAllUsers(name = "", username = "") {
+  static async getAllUsers(name = "", username = "" ) {
     const users = await this.collection().find({
       name: {
         $regex: name,
@@ -71,6 +72,11 @@ class UserModel {
       }
     }).toArray()
     return users;
+  }
+
+  static async getUserById(_id) {
+  const user = await this.collection().findOne({_id: new ObjectId(_id)})
+  return user
   }
 }
 
