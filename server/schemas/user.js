@@ -12,7 +12,7 @@ const typeDefs = `#graphql
 
   type Query {
     user: [User]
-    searchUser(name: String, username: String): User
+    searchUser(name: String, username: String): [User]
     getUserById(_id: ID) : User
   }
 
@@ -24,14 +24,16 @@ const typeDefs = `#graphql
 
 const resolvers = {
   Query: {
-    searchUser: async (_, args) => {
+    searchUser: async (_, args, contextValue) => {
+      await contextValue.authentication()
       const {name, username} = args
 
       const searchResult = await UserModel.getAllUsers(name, username)
       return searchResult
     },
 
-    getUserById: async (_, args) => {
+    getUserById: async (_, args, contextValue) => {
+      await contextValue.authentication()
       const {_id} = args
 
       const getUser = await UserModel.getUserById(_id)

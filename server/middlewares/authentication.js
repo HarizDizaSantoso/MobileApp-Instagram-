@@ -6,7 +6,7 @@ const authentication = async (req) => {
   if (!authorization) throw new Error("Unauthorized")
 
   const [tokenType, tokenValue] = authorization.split(" ")
-  if (tokenType !== "Bearer" && !tokenValue) {
+  if (tokenType !== "Bearer" || !tokenValue) {
     throw new Error("Unauthorized")
   }
 
