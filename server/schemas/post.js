@@ -1,4 +1,5 @@
-const PostModel = require("../models/PostModel")
+const authentication = require("../middlewares/authentication");
+const PostModel = require("../models/PostModel");
 
 const typeDefs = `#graphql
   type Posts {
@@ -26,15 +27,28 @@ const typeDefs = `#graphql
     updatedAt: String
   }
 
+  type Query {
+    getAllPosts: [Posts]
+  }
+
   type Mutation {
     addPost(content: String, tags: [String], imgUrl: String): Posts
   }
-`
+`;
 
 const resolvers = {
+  Query: {
+    getAllPosts: async (parent, args, { authentication }) => {
+      const user = await authentication();
+
+      const posts = await PostModel.getAllPosts();
+      return posts;
+    },
+  },
+
   Mutation: {
-    addPost: async (_, {content, tags, imgUrl}, {authentication}) => {
-      const user = await authentication()
+    addPost: async (_, { content, tags, imgUrl }, { authentication }) => {
+      const user = await authentication();
 
       const newPost = {
         content,
@@ -42,16 +56,16 @@ const resolvers = {
         imgUrl,
         authorId: user._id,
         createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      }
+        updatedAt: new Date().toISOString(),
+      };
 
-      await PostModel.addPost(newPost)
-      return newPost
-    }
-  }
-}
+      await PostModel.addPost(newPost);
+      return newPost;
+    },
+  },
+};
 
 module.exports = {
   postTypeDefs: typeDefs,
   postResolvers: resolvers,
-}
+};
