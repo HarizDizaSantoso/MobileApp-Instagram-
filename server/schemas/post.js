@@ -29,6 +29,7 @@ const typeDefs = `#graphql
 
   type Query {
     getAllPosts: [Posts]
+    getPostById(_id: ID): Posts
   }
 
   type Mutation {
@@ -44,6 +45,14 @@ const resolvers = {
       const posts = await PostModel.getAllPosts();
       return posts;
     },
+
+    getPostById: async (parent, args, { authentication }) => {
+      const user = await authentication();
+      const { _id } = args;
+
+      const getPost = await PostModel.getPostById(_id);
+      return getPost;
+    },
   },
 
   Mutation: {
@@ -55,6 +64,8 @@ const resolvers = {
         tags,
         imgUrl,
         authorId: user._id,
+        Comments: [],
+        Likes: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };

@@ -1,3 +1,4 @@
+const { ObjectId } = require("mongodb");
 const { database } = require("../config/mongoDB");
 
 class PostModel {
@@ -16,8 +17,22 @@ class PostModel {
   }
 
   static async getAllPosts() {
-    const posts = await this.collection().find().toArray();
+    const agg = [
+      {
+        $sort: {
+          _id: -1,
+        },
+      },
+    ];
+    const posts = await this.collection().aggregate(agg).toArray();
     return posts;
+  }
+
+  static async getPostById(_id) {
+    const postById = await this.collection().findOne({
+      _id: new ObjectId(_id),
+    });
+    return postById;
   }
 }
 
