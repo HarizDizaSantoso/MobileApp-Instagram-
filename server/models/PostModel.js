@@ -34,6 +34,20 @@ class PostModel {
     });
     return postById;
   }
+
+  static async addComment(_id, newComment) {
+    const { content, username } = newComment;
+
+    if (!content) throw new Error("Content is required");
+    if (!username) throw new Error("Unauthorized");
+
+    await this.collection().updateOne(
+      { _id: new ObjectId(_id) },
+      { $push: { comments: newComment } },
+    );
+
+    return await this.collection().findOne({ _id: new ObjectId(_id) });
+  }
 }
 
 module.exports = PostModel;

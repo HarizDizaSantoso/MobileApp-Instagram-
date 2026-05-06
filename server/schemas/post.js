@@ -1,4 +1,3 @@
-const authentication = require("../middlewares/authentication");
 const PostModel = require("../models/PostModel");
 
 const typeDefs = `#graphql
@@ -34,6 +33,7 @@ const typeDefs = `#graphql
 
   type Mutation {
     addPost(content: String, tags: [String], imgUrl: String): Posts
+    addComment(_id: ID, content: String): Posts
   }
 `;
 
@@ -64,14 +64,27 @@ const resolvers = {
         tags,
         imgUrl,
         authorId: user._id,
-        Comments: [],
-        Likes: [],
+        comments: [],
+        likes: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
 
       await PostModel.addPost(newPost);
       return newPost;
+    },
+
+    addComment: async (_, { _id, content }, { authentication }) => {
+      const user = await authentication();
+
+      const newComment = {
+        content,
+        username: user.username,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      return await PostModel.addComment(_id, newComment);
     },
   },
 };
