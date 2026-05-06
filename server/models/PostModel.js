@@ -35,18 +35,48 @@ class PostModel {
     return postById;
   }
 
-  static async addComment(_id, newComment) {
+  static async addComment(postId, newComment) {
     const { content, username } = newComment;
 
     if (!content) throw new Error("Content is required");
     if (!username) throw new Error("Unauthorized");
 
     await this.collection().updateOne(
-      { _id: new ObjectId(_id) },
+      { _id: new ObjectId(postId) },
       { $push: { comments: newComment } },
     );
 
-    return await this.collection().findOne({ _id: new ObjectId(_id) });
+    return await this.collection().findOne({ _id: new ObjectId(postId) });
+  }
+
+  static async likes(postId, username) {
+    const alreadyLikes = await this.collection().findOne({
+      _id: new ObjectId(postId),
+      "likes.username": username,
+    });
+
+    if (alreadyLikes) {
+      await this.collection().updateOne(
+        { _id: new ObjectId(postId) },
+        { $pull: { likes: { username } } },
+      );
+      return "Unlike Success";
+    }
+
+    await this.collection().updateOne(
+      { _id: new ObjectId(postId) },
+      {
+        $push: {
+          likes: {
+            username,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      },
+    );
+
+    return "Like Success";
   }
 }
 

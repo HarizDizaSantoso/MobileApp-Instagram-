@@ -1,15 +1,32 @@
-const FollowModel = require("../models/FollowModel")
+const authentication = require("../middlewares/authentication");
+const FollowModel = require("../models/FollowModel");
 
 const typeDefs = `#graphql
   type Follows {
     _id: ID
     followerId: ID
     followingId: ID
-    createdAt: Date
-    updatedAt: Date
+    createdAt: String
+    updatedAt: String
   }
 
-  type mutation {
-    
+  type Mutation { 
+    follow(followingId: ID): String
   }
-`
+`;
+
+const resolvers = {
+  Mutation: {
+    follow: async (parent, {followingId}, { authentication }) => {
+      const user = await authentication();
+
+      return await FollowModel.addFollow(user._id, followingId);
+    },
+  },
+};
+
+
+module.exports = {
+  followTypeDefs: typeDefs,
+  followResolvers: resolvers,
+}
