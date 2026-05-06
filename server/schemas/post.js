@@ -12,6 +12,7 @@ const typeDefs = `#graphql
     likes: [Likes]
     createdAt: String
     updatedAt: String
+    author: User
   }
 
   type Comments {

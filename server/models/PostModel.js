@@ -29,10 +29,35 @@ class PostModel {
   }
 
   static async getPostById(_id) {
-    const postById = await this.collection().findOne({
-      _id: new ObjectId(_id),
-    });
-    return postById;
+    const agg = [
+      {
+        $match: {
+          _id: new ObjectId(_id),
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "authorId",
+          foreignField: "_id",
+          as: "author",
+        },
+      },
+      {
+        $unwind: {
+          path: "$author",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $project: {
+          "author.password": 0,
+        },
+      },
+    ];
+
+    const postById = await this.collection().aggregate(agg).toArray();
+    return postById[0];
   }
 
   static async addComment(postId, newComment) {
