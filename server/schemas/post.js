@@ -1,5 +1,6 @@
 const authentication = require("../middlewares/authentication");
 const PostModel = require("../models/PostModel");
+const redis = require("../config/redis");
 
 const typeDefs = `#graphql
   type Posts {
@@ -45,7 +46,13 @@ const resolvers = {
     getAllPosts: async (parent, args, { authentication }) => {
       const user = await authentication();
 
+      const postsCache = await redis.get("posts:all");
+      if (postsCache) {
+        return JSON.parse(postsCache);
+      }
+
       const posts = await PostModel.getAllPosts();
+      await redis.set("posts:all", JSON.stringify(posts));
       return posts;
     },
 
@@ -87,13 +94,15 @@ const resolvers = {
         updatedAt: new Date().toISOString(),
       };
 
-      return await PostModel.addComment(_id, newComment);
+      const result = await PostModel.addComment(_id, newComment);
+      return result;
     },
 
     likes: async (_,{_id,}, {authentication}) => {
       const user = await authentication()
 
-      return await PostModel.likes(_id,user.username)
+      const result = await PostModel.likes(_id, user.username);
+      return result;
     }
   },
 };
