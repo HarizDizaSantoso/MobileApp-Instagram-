@@ -81,6 +81,7 @@ const resolvers = {
       };
 
       await PostModel.addPost(newPost);
+      await redis.del("posts:all");
       return newPost;
     },
 
@@ -95,6 +96,7 @@ const resolvers = {
       };
 
       const result = await PostModel.addComment(_id, newComment);
+      await redis.del("posts:all");
       return result;
     },
 
@@ -102,6 +104,7 @@ const resolvers = {
       const user = await authentication()
 
       const result = await PostModel.likes(_id, user.username);
+      await redis.del("posts:all");
       return result;
     }
   },
