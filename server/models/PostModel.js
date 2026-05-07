@@ -18,6 +18,25 @@ class PostModel {
 
   static async getAllPosts() {
     const agg = [
+       {
+        $lookup: {
+          from: "users",
+          localField: "authorId",
+          foreignField: "_id",
+          as: "author",
+        },
+      },
+      {
+        $unwind: {
+          path: "$author",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $project: {
+          "author.password": 0,
+        },
+      },
       {
         $sort: {
           _id: -1,

@@ -8,7 +8,16 @@ const typeDefs = `#graphql
     name: String
     username: String
     email: String
-  }
+    following: [followUser]
+    followers: [followUser]
+  },
+
+type followUser {
+  _id: ID
+  name: String
+  username: String
+  email: String
+}
 
   type Query {
     user: [User]

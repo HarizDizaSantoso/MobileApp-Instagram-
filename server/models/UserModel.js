@@ -75,8 +75,48 @@ class UserModel {
   }
 
   static async getUserById(_id) {
-  const user = await this.collection().findOne({_id: new ObjectId(_id)})
-  return user
+    const agg = [
+  {
+    '$match': {
+      '_id': new ObjectId(_id)
+    }
+  }, {
+    '$lookup': {
+      'from': 'follows', 
+      'localField': '_id', 
+      'foreignField': 'followerId', 
+      'as': 'following'
+    }
+  }, {
+    '$lookup': {
+      'from': 'users', 
+      'localField': 'following.followingId', 
+      'foreignField': '_id', 
+      'as': 'following'
+    }
+  }, {
+    '$lookup': {
+      'from': 'follows', 
+      'localField': '_id', 
+      'foreignField': 'followingId', 
+      'as': 'followers'
+    }
+  }, {
+    '$lookup': {
+      'from': 'users', 
+      'localField': 'followers.followerId', 
+      'foreignField': '_id', 
+      'as': 'followers'
+    }
+  }, {
+    '$project': {
+      'following.password': 0, 
+      'followers.password': 0
+    }
+  }
+];
+  const user = await this.collection().aggregate(agg).toArray()
+  return user[0]
   }
 }
 
