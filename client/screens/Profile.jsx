@@ -6,13 +6,25 @@ import {
   TouchableOpacity,
   ScrollView,
   useWindowDimensions,
+  Modal,
 } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import AntDesign from "@expo/vector-icons/AntDesign";
+import { useContext, useState } from "react";
+import { AuthContext } from "../contexts/AuthContext";
+import { deleteItemAsync } from "expo-secure-store";
 
 export default function Profile() {
   const { width } = useWindowDimensions();
   const imageSize = width / 3;
+  const { setIsSignedIn } = useContext(AuthContext);
+  const [menuVisible, setMenuVisible] = useState(false);
+
+  const handleLogout = async () => {
+    await deleteItemAsync("token");
+    setIsSignedIn(false);
+    setMenuVisible(false);
+  };
 
   const suggestions = [
     { id: "1", username: "trust1ngmylo...", mutual: "1 mutual", img: 7, verified: true },
@@ -64,9 +76,23 @@ export default function Profile() {
         </View>
         <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
           <Feather name="aperture" size={22} color="white" />
-          <Feather name="menu" size={22} color="white" />
+          <TouchableOpacity onPress={() => setMenuVisible(true)}>
+            <Feather name="menu" size={22} color="white" />
+          </TouchableOpacity>
         </View>
       </View>
+
+      {/* Burger Menu Modal */}
+      <Modal transparent visible={menuVisible} animationType="fade" onRequestClose={() => setMenuVisible(false)}>
+        <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setMenuVisible(false)}>
+          <View style={{ position: "absolute", top: 90, right: 10, backgroundColor: "#222", borderRadius: 10, paddingVertical: 8, minWidth: 160, shadowColor: "#000", shadowOpacity: 0.4, shadowRadius: 10, elevation: 10 }}>
+            <TouchableOpacity onPress={handleLogout} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
+              <Feather name="log-out" size={18} color="#ff4444" />
+              <Text style={{ color: "#ff4444", fontSize: 15, fontWeight: "600" }}>Logout</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
       <View
         style={{
