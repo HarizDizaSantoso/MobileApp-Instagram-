@@ -13,6 +13,34 @@ import AntDesign from "@expo/vector-icons/AntDesign";
 export default function Profile() {
   const { width } = useWindowDimensions();
   const imageSize = width / 3;
+
+  const suggestions = [
+    { id: "1", username: "trust1ngmylo...", mutual: "1 mutual", img: 7, verified: true },
+    { id: "2", username: "Jakarta Inside", mutual: "1 mutual", img: 8, verified: true },
+    { id: "3", username: "gisellmaf", mutual: "2 mutual", img: 1, verified: false },
+    { id: "4", username: "nadine_abigail_", mutual: "3 mutual", img: 2, verified: true },
+    { id: "5", username: "vonnyfeli", mutual: "1 mutual", img: 3, verified: false },
+  ];
+
+  const highlights = [
+    { id: "1", label: "👕", img: 15 },
+    { id: "2", label: "Travel", img: 20 },
+    { id: "3", label: "Food", img: 25 },
+    { id: "4", label: "Daily", img: 30 },
+  ];
+
+  const posts = [
+    "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300",
+    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300",
+    "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=300",
+    "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300",
+    "https://images.unsplash.com/photo-1493770348161-369560ae357d?w=300",
+    "https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=300",
+    "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300",
+    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300",
+    "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=300",
+  ];
+
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header */}

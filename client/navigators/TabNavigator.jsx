@@ -1,6 +1,7 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Beranda from "../screens/Beranda";
 import Profile from "../screens/Profile";
+import Explorer from "../screens/Explorer";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { View } from "react-native";
 
@@ -11,9 +12,6 @@ function ReelsScreen() {
   return <View style={{ flex: 1, backgroundColor: "#111" }} />;
 }
 function SendScreen() {
-  return <View style={{ flex: 1, backgroundColor: "#111" }} />;
-}
-function SearchScreen() {
   return <View style={{ flex: 1, backgroundColor: "#111" }} />;
 }
 
@@ -30,7 +28,7 @@ export default function TabNavigator() {
             iconName = "play-circle-outline";
           } else if (route.name === "Send") {
             iconName = "paper-plane-outline";
-          } else if (route.name === "Search") {
+          } else if (route.name === "Explorer") {
             iconName = "search-outline";
           } else if (route.name === "Profile") {
             iconName = "person-circle-outline";
@@ -48,7 +46,7 @@ export default function TabNavigator() {
       <Tab.Screen name="Beranda" component={Beranda} />
       <Tab.Screen name="Reels" component={ReelsScreen} />
       <Tab.Screen name="Send" component={SendScreen} />
-      <Tab.Screen name="Search" component={SearchScreen} />
+      <Tab.Screen name="Explorer" component={Explorer} />
       <Tab.Screen name="Profile" component={Profile} />
     </Tab.Navigator>
   );

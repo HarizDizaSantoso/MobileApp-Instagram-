@@ -81,7 +81,7 @@ export default function Beranda() {
                     position: "absolute",
                     bottom: 0,
                     right: 0,
-                    backgroundColor: "#3578f0",
+                    backgroundColor: "#111",
                     borderRadius: 12,
                     width: 22,
                     height: 22,
