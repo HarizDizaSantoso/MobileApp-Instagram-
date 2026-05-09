@@ -1,4 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
+import { useContext, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -6,36 +7,77 @@ import {
   Image,
   TextInput,
   TouchableOpacity,
+  Alert,
 } from "react-native";
+import { AuthContext } from "../contexts/AuthContext";
+import { useMutation } from "@apollo/client/react";
+import { setItem } from "expo-secure-store";
+import { gql } from "@apollo/client";
+
+const LOGIN = gql`
+  mutation Login($username: String, $password: String) {
+    login(username: $username, password: $password)
+  }
+`;
 
 export default function Login() {
+  const { setIsSignedIn } = useContext(AuthContext);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [login, { loading }] = useMutation(LOGIN);
   const navigation = useNavigation();
+
+  const handleLogin = async () => {
+    try {
+      const result = await login({
+        variables: {
+          username,
+          password,
+        },
+      });
+
+      const token = result.data.login;
+      setItem("token", token);
+
+      setIsSignedIn(true);
+    } catch (error) {
+      Alert.alert(error.message);
+    }
+  };
 
   return (
     <View style={styles.container}>
-      {/* Top: language */}
       <View style={styles.topBar}>
         <Text style={styles.language}>English (US) ▾</Text>
       </View>
 
-      {/* Middle: logo + form */}
       <View style={styles.middle}>
         <Image style={styles.logo} source={require("../assets/logo.png")} />
 
         <TextInput
           style={styles.input}
-          placeholder="Username, email or mobile number"
+          placeholder="Username"
           placeholderTextColor="#aaa"
+          value={username}
+          onChangeText={setUsername}
         />
         <TextInput
           style={styles.input}
           placeholder="Password"
           placeholderTextColor="#aaa"
           secureTextEntry
+          value={password}
+          onChangeText={setPassword}
         />
 
-        <TouchableOpacity style={styles.loginButton} onPress={() => navigation.navigate("Beranda")}>
-          <Text style={styles.loginText}>Log in</Text>
+        <TouchableOpacity
+          style={styles.loginButton}
+          onPress={handleLogin}
+          disabled={loading}
+        >
+          <Text style={styles.loginText}>
+            {loading ? "Loading..." : "Log in"}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity>
@@ -43,7 +85,6 @@ export default function Login() {
         </TouchableOpacity>
       </View>
 
-      {/* Bottom: create account + meta */}
       <View style={styles.bottom}>
         <TouchableOpacity style={styles.createButton}>
           <Text style={styles.createText}>Create new account</Text>
@@ -55,11 +96,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#111",
-  },
-
+  container: { flex: 1, backgroundColor: "#111" },
   topBar: {
     justifyContent: "center",
     alignItems: "center",
@@ -67,31 +104,14 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     paddingBottom: 10,
   },
-
-  backArrow: {
-    color: "#fff",
-    fontSize: 22,
-  },
-
-  language: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-
+  language: { color: "#fff", fontSize: 16, fontWeight: "600" },
   middle: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 20,
   },
-
-  logo: {
-    width: 80,
-    height: 80,
-    marginBottom: 40,
-  },
-
+  logo: { width: 80, height: 80, marginBottom: 40 },
   input: {
     width: "100%",
     height: 50,
@@ -103,7 +123,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#1a1a1a",
     marginBottom: 12,
   },
-
   loginButton: {
     width: "100%",
     height: 50,
@@ -114,25 +133,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 20,
   },
-
-  loginText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-
-  forgotText: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-
-  bottom: {
-    alignItems: "center",
-    paddingBottom: 30,
-    gap: 12,
-  },
-
+  loginText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
+  forgotText: { color: "#fff", fontSize: 14, fontWeight: "600" },
+  bottom: { alignItems: "center", paddingBottom: 30, gap: 12 },
   createButton: {
     width: "90%",
     height: 50,
@@ -142,15 +145,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-
-  createText: {
-    color: "#3578f0",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-
-  metaText: {
-    color: "#aaa",
-    fontSize: 14,
-  },
+  createText: { color: "#3578f0", fontSize: 16, fontWeight: "600" },
+  metaText: { color: "#aaa", fontSize: 14 },
 });
