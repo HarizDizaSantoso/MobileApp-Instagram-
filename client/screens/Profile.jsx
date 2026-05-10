@@ -14,6 +14,7 @@ import { useContext, useState } from "react";
 import { AuthContext } from "../contexts/AuthContext";
 import { deleteItemAsync } from "expo-secure-store";
 import { useNavigation } from "@react-navigation/native";
+import PostGrid from "../components/PostGrid";
 import { gql } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 
@@ -541,60 +542,7 @@ export default function Profile() {
         </ScrollView>
       </View>
 
-      {/* Grid Section */}
-      <View>
-        {/* Grid Tabs */}
-        <View
-          style={{
-            flexDirection: "row",
-            borderTopWidth: 0.5,
-            borderTopColor: "#333",
-          }}
-        >
-          <TouchableOpacity
-            style={{
-              flex: 1,
-              alignItems: "center",
-              paddingVertical: 10,
-              borderBottomWidth: 2,
-              borderBottomColor: "white",
-            }}
-          >
-            <Feather name="grid" size={22} color="white" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={{ flex: 1, alignItems: "center", paddingVertical: 10 }}
-          >
-            <Feather name="play-circle" size={22} color="gray" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={{ flex: 1, alignItems: "center", paddingVertical: 10 }}
-          >
-            <Feather name="refresh-cw" size={22} color="gray" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={{ flex: 1, alignItems: "center", paddingVertical: 10 }}
-          >
-            <Feather name="user" size={22} color="gray" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Photo Grid */}
-        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {myPosts.map((post) => (
-            <Image
-              key={post._id}
-              source={{ uri: post.imgUrl }}
-              style={{
-                width: imageSize,
-                height: imageSize,
-                borderWidth: 1,
-                borderColor: "#111",
-              }}
-            />
-          ))}
-        </View>
-      </View>
+      <PostGrid posts={myPosts} />
     </ScrollView>
   );
 }

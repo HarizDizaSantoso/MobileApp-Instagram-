@@ -5,9 +5,9 @@ import {
   Image,
   TouchableOpacity,
   ScrollView,
-  useWindowDimensions,
 } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
+import PostGrid from "../components/PostGrid";
 import { useState, useContext, useEffect } from "react";
 import { gql } from "@apollo/client";
 import { useQuery, useMutation } from "@apollo/client/react";
@@ -52,8 +52,6 @@ export default function UserProfile() {
   const navigation = useNavigation();
   const route = useRoute();
   const { userId } = route.params;
-  const { width } = useWindowDimensions();
-  const imageSize = width / 3;
   const { currentUser } = useContext(AuthContext);
   const [isFollowing, setIsFollowing] = useState(false);
 
@@ -148,35 +146,7 @@ export default function UserProfile() {
         </TouchableOpacity>
       </View>
 
-      {/* Grid Tabs */}
-      <View style={styles.gridTabs}>
-        <View style={[styles.gridTab, styles.gridTabActive]}>
-          <Feather name="grid" size={22} color="white" />
-        </View>
-        <View style={styles.gridTab}>
-          <Feather name="play-circle" size={22} color="gray" />
-        </View>
-        <View style={styles.gridTab}>
-          <Feather name="user" size={22} color="gray" />
-        </View>
-      </View>
-
-      {/* Post Grid */}
-      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-        {userPosts.map((post) => (
-          <Image
-            key={post._id}
-            source={{ uri: post.imgUrl }}
-            style={{ width: imageSize, height: imageSize, borderWidth: 1, borderColor: "#111" }}
-          />
-        ))}
-        {userPosts.length === 0 && (
-          <View style={{ flex: 1, alignItems: "center", paddingTop: 40 }}>
-            <Feather name="camera-off" size={40} color="#444" />
-            <Text style={{ color: "#555", marginTop: 12 }}>No posts yet</Text>
-          </View>
-        )}
-      </View>
+      <PostGrid posts={userPosts} />
 
     </ScrollView>
   );
