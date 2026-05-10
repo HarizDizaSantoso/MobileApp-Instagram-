@@ -8,23 +8,21 @@ const { followTypeDefs, followResolvers } = require("./schemas/follow");
 
 const server = new ApolloServer({
   typeDefs: [userTypeDefs, postTypeDefs, followTypeDefs],
-  resolvers:[userResolvers, postResolvers, followResolvers]
+  resolvers: [userResolvers, postResolvers, followResolvers],
+  introspection: true,
 });
 
 async function startServer() {
   const { url } = await startStandaloneServer(server, {
-    listen: { port: 4000 },
-    context: async ({req}) => {
+    listen: { port: process.env.PORT || 4000 },
+    context: async ({ req }) => {
       return {
-        authentication: () => authentication(req)
-      }
-    }
+        authentication: () => authentication(req),
+      };
+    },
   });
 
   console.log(`🚀  Server ready at: ${url}`);
 }
 
 startServer();
-
-
-// Context adalah function yang berjalan setiap ada request ke server
