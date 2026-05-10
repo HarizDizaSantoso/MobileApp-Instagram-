@@ -15,7 +15,7 @@ import { AuthContext } from "../contexts/AuthContext";
 import { deleteItemAsync } from "expo-secure-store";
 import { useNavigation } from "@react-navigation/native";
 import PostGrid from "../components/PostGrid";
-import { gql } from "@apollo/client";
+import { gql, useApolloClient } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 
 const GET_USER = gql`
@@ -54,6 +54,7 @@ export default function Profile() {
   const { setIsSignedIn, currentUser } = useContext(AuthContext);
   const [menuVisible, setMenuVisible] = useState(false);
   const navigation = useNavigation();
+  const client = useApolloClient();
 
   const { data: userData } = useQuery(GET_USER, {
     variables: { _id: currentUser?._id },
@@ -63,22 +64,53 @@ export default function Profile() {
   const { data: postsData } = useQuery(GET_ALL_POSTS);
 
   const profile = userData?.getUserById;
-  const myPosts = postsData?.getAllPosts?.filter(
-    (p) => p.authorId === currentUser?._id
-  ) || [];
+  const myPosts =
+    postsData?.getAllPosts?.filter((p) => p.authorId === currentUser?._id) ||
+    [];
 
   const handleLogout = async () => {
     await deleteItemAsync("token");
-    setIsSignedIn(false);
     setMenuVisible(false);
+    setIsSignedIn(false);
+    client.clearStore();
   };
 
   const suggestions = [
-    { id: "1", username: "trust1ngmylo...", mutual: "1 mutual", img: 7, verified: true },
-    { id: "2", username: "Jakarta Inside", mutual: "1 mutual", img: 8, verified: true },
-    { id: "3", username: "gisellmaf", mutual: "2 mutual", img: 1, verified: false },
-    { id: "4", username: "nadine_abigail_", mutual: "3 mutual", img: 2, verified: true },
-    { id: "5", username: "vonnyfeli", mutual: "1 mutual", img: 3, verified: false },
+    {
+      id: "1",
+      username: "trust1ngmylo...",
+      mutual: "1 mutual",
+      img: 7,
+      verified: true,
+    },
+    {
+      id: "2",
+      username: "Jakarta Inside",
+      mutual: "1 mutual",
+      img: 8,
+      verified: true,
+    },
+    {
+      id: "3",
+      username: "gisellmaf",
+      mutual: "2 mutual",
+      img: 1,
+      verified: false,
+    },
+    {
+      id: "4",
+      username: "nadine_abigail_",
+      mutual: "3 mutual",
+      img: 2,
+      verified: true,
+    },
+    {
+      id: "5",
+      username: "vonnyfeli",
+      mutual: "1 mutual",
+      img: 3,
+      verified: false,
+    },
   ];
 
   const highlights = [
@@ -130,19 +162,68 @@ export default function Profile() {
       </View>
 
       {/* Burger Menu Modal */}
-      <Modal transparent visible={menuVisible} animationType="fade" onRequestClose={() => setMenuVisible(false)}>
-        <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setMenuVisible(false)}>
-          <View style={{ position: "absolute", top: 90, right: 10, backgroundColor: "#222", borderRadius: 10, paddingVertical: 8, minWidth: 180, shadowColor: "#000", shadowOpacity: 0.4, shadowRadius: 10, elevation: 10 }}>
+      <Modal
+        transparent
+        visible={menuVisible}
+        animationType="fade"
+        onRequestClose={() => setMenuVisible(false)}
+      >
+        <TouchableOpacity
+          style={{ flex: 1 }}
+          activeOpacity={1}
+          onPress={() => setMenuVisible(false)}
+        >
+          <View
+            style={{
+              position: "absolute",
+              top: 90,
+              right: 10,
+              backgroundColor: "#222",
+              borderRadius: 10,
+              paddingVertical: 8,
+              minWidth: 180,
+              shadowColor: "#000",
+              shadowOpacity: 0.4,
+              shadowRadius: 10,
+              elevation: 10,
+            }}
+          >
             <TouchableOpacity
-              onPress={() => { setMenuVisible(false); navigation.navigate("AddPost"); }}
-              style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 0.5, borderBottomColor: "#333" }}
+              onPress={() => {
+                setMenuVisible(false);
+                navigation.navigate("AddPost");
+              }}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                paddingHorizontal: 16,
+                paddingVertical: 12,
+                borderBottomWidth: 0.5,
+                borderBottomColor: "#333",
+              }}
             >
               <Feather name="plus-square" size={18} color="white" />
-              <Text style={{ color: "white", fontSize: 15, fontWeight: "600" }}>Add Post</Text>
+              <Text style={{ color: "white", fontSize: 15, fontWeight: "600" }}>
+                Add Post
+              </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={handleLogout} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
+            <TouchableOpacity
+              onPress={handleLogout}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                paddingHorizontal: 16,
+                paddingVertical: 12,
+              }}
+            >
               <Feather name="log-out" size={18} color="#ff4444" />
-              <Text style={{ color: "#ff4444", fontSize: 15, fontWeight: "600" }}>Logout</Text>
+              <Text
+                style={{ color: "#ff4444", fontSize: 15, fontWeight: "600" }}
+              >
+                Logout
+              </Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
@@ -210,19 +291,25 @@ export default function Profile() {
             }}
           >
             <View style={{ alignItems: "center" }}>
-              <Text style={{ color: "white", fontSize: 18, fontWeight: "bold" }}>
+              <Text
+                style={{ color: "white", fontSize: 18, fontWeight: "bold" }}
+              >
                 {myPosts.length}
               </Text>
               <Text style={{ color: "white", fontSize: 13 }}>posts</Text>
             </View>
             <View style={{ alignItems: "center" }}>
-              <Text style={{ color: "white", fontSize: 18, fontWeight: "bold" }}>
+              <Text
+                style={{ color: "white", fontSize: 18, fontWeight: "bold" }}
+              >
                 {profile?.followers?.length || 0}
               </Text>
               <Text style={{ color: "white", fontSize: 13 }}>followers</Text>
             </View>
             <View style={{ alignItems: "center" }}>
-              <Text style={{ color: "white", fontSize: 18, fontWeight: "bold" }}>
+              <Text
+                style={{ color: "white", fontSize: 18, fontWeight: "bold" }}
+              >
                 {profile?.following?.length || 0}
               </Text>
               <Text style={{ color: "white", fontSize: 13 }}>following</Text>
