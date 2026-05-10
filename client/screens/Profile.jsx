@@ -13,6 +13,7 @@ import AntDesign from "@expo/vector-icons/AntDesign";
 import { useContext, useState } from "react";
 import { AuthContext } from "../contexts/AuthContext";
 import { deleteItemAsync } from "expo-secure-store";
+import { useNavigation } from "@react-navigation/native";
 import { gql } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 
@@ -51,6 +52,7 @@ export default function Profile() {
   const imageSize = width / 3;
   const { setIsSignedIn, currentUser } = useContext(AuthContext);
   const [menuVisible, setMenuVisible] = useState(false);
+  const navigation = useNavigation();
 
   const { data: userData } = useQuery(GET_USER, {
     variables: { _id: currentUser?._id },
@@ -129,7 +131,14 @@ export default function Profile() {
       {/* Burger Menu Modal */}
       <Modal transparent visible={menuVisible} animationType="fade" onRequestClose={() => setMenuVisible(false)}>
         <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => setMenuVisible(false)}>
-          <View style={{ position: "absolute", top: 90, right: 10, backgroundColor: "#222", borderRadius: 10, paddingVertical: 8, minWidth: 160, shadowColor: "#000", shadowOpacity: 0.4, shadowRadius: 10, elevation: 10 }}>
+          <View style={{ position: "absolute", top: 90, right: 10, backgroundColor: "#222", borderRadius: 10, paddingVertical: 8, minWidth: 180, shadowColor: "#000", shadowOpacity: 0.4, shadowRadius: 10, elevation: 10 }}>
+            <TouchableOpacity
+              onPress={() => { setMenuVisible(false); navigation.navigate("AddPost"); }}
+              style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 0.5, borderBottomColor: "#333" }}
+            >
+              <Feather name="plus-square" size={18} color="white" />
+              <Text style={{ color: "white", fontSize: 15, fontWeight: "600" }}>Add Post</Text>
+            </TouchableOpacity>
             <TouchableOpacity onPress={handleLogout} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
               <Feather name="log-out" size={18} color="#ff4444" />
               <Text style={{ color: "#ff4444", fontSize: 15, fontWeight: "600" }}>Logout</Text>

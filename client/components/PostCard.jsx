@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput } from "react-native";
+import { StyleSheet, Text, View, Image, TouchableOpacity } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
+import { useNavigation } from "@react-navigation/native";
 import { gql } from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
 import { AuthContext } from "../contexts/AuthContext";
@@ -17,21 +18,6 @@ const FOLLOW_MUTATION = gql`
   }
 `;
 
-const ADD_COMMENT_MUTATION = gql`
-  mutation AddComment($id: ID, $content: String) {
-    addComment(_id: $id, content: $content) {
-      _id
-      comments {
-        content
-        username
-        createdAt
-      }
-      likes {
-        username
-      }
-    }
-  }
-`;
 
 export default function PostCard({
   postId,
@@ -49,10 +35,13 @@ export default function PostCard({
   isFollowing = false,
   refetch,
 }) {
+  const navigation = useNavigation();
   const { currentUser } = useContext(AuthContext);
-  const [commentText, setCommentText] = useState("");
-  const [showCommentInput, setShowCommentInput] = useState(false);
   const [following, setFollowing] = useState(isFollowing);
+
+  useEffect(() => {
+    setFollowing(isFollowing);
+  }, [isFollowing]);
 
   const isLiked = likesData.some((l) => l.username === currentUser?.username);
   const isOwnPost = currentUser?.username === username;
@@ -68,21 +57,17 @@ export default function PostCard({
     follow({ variables: { followingId: authorId } });
   };
 
-  const [addComment] = useMutation(ADD_COMMENT_MUTATION, {
-    onCompleted: () => {
-      setCommentText("");
-      setShowCommentInput(false);
-      refetch && refetch();
-    },
-  });
-
   const handleLike = () => {
     likes({ variables: { id: postId } });
   };
 
   const handleComment = () => {
-    if (!commentText.trim()) return;
-    addComment({ variables: { id: postId, content: commentText } });
+    navigation.navigate("Comments", {
+      postId,
+      avatar,
+      username,
+      caption,
+    });
   };
 
   return (
@@ -124,7 +109,7 @@ export default function PostCard({
           <TouchableOpacity onPress={handleLike}>
             <Feather name="heart" size={24} color={isLiked ? "#ff4444" : "white"} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => setShowCommentInput(!showCommentInput)}>
+          <TouchableOpacity onPress={handleComment}>
             <Feather name="message-circle" size={24} color="white" />
           </TouchableOpacity>
           <Feather name="repeat" size={24} color="white" />
@@ -152,22 +137,6 @@ export default function PostCard({
         </Text>
         {showTranslation && <Text style={styles.postTranslate}>See translation</Text>}
       </View>
-
-      {/* Comment Input */}
-      {showCommentInput && (
-        <View style={styles.commentInput}>
-          <TextInput
-            value={commentText}
-            onChangeText={setCommentText}
-            placeholder="Add a comment..."
-            placeholderTextColor="#aaa"
-            style={styles.commentTextInput}
-          />
-          <TouchableOpacity onPress={handleComment}>
-            <Text style={{ color: "#3578f0", fontWeight: "bold", fontSize: 13 }}>Post</Text>
-          </TouchableOpacity>
-        </View>
-      )}
 
     </View>
   );

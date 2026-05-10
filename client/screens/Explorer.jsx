@@ -2,7 +2,6 @@ import {
   StyleSheet,
   Text,
   View,
-  TextInput,
   TouchableOpacity,
   ScrollView,
   Image,
@@ -11,6 +10,7 @@ import {
 import Feather from "@expo/vector-icons/Feather";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AntDesign from "@expo/vector-icons/AntDesign";
+import { useNavigation } from "@react-navigation/native";
 
 const categories = [
   "For you",
@@ -41,6 +41,7 @@ const gridItems = [
 export default function Explorer() {
   const { width } = useWindowDimensions();
   const colWidth = (width - 4) / 3;
+  const navigation = useNavigation();
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -56,7 +57,8 @@ export default function Explorer() {
             paddingTop: 30,
           }}
         >
-          <View
+          <TouchableOpacity
+            onPress={() => navigation.navigate("Search")}
             style={{
               flex: 1,
               flexDirection: "row",
@@ -69,12 +71,8 @@ export default function Explorer() {
             }}
           >
             <Feather name="search" size={18} color="#aaa" />
-            <TextInput
-              placeholder="Search"
-              placeholderTextColor="#aaa"
-              style={{ flex: 1, color: "white", fontSize: 15 }}
-            />
-          </View>
+            <Text style={{ color: "#aaa", fontSize: 15 }}>Search</Text>
+          </TouchableOpacity>
           <TouchableOpacity>
             <Ionicons name="options-outline" size={26} color="white" />
           </TouchableOpacity>

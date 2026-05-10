@@ -88,7 +88,7 @@ export default function Login() {
       </View>
 
       <View style={styles.bottom}>
-        <TouchableOpacity style={styles.createButton}>
+        <TouchableOpacity style={styles.createButton} onPress={() => navigation.navigate("Register")}>
           <Text style={styles.createText}>Create new account</Text>
         </TouchableOpacity>
         <Text style={styles.metaText}>∞ Meta</Text>
