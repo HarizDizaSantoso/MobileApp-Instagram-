@@ -3,7 +3,7 @@ import { setContext } from "@apollo/client/link/context";
 import { getItemAsync } from "expo-secure-store";
 
 const httpLink = new HttpLink({
-  uri: "https://q200lj22-4000.asse.devtunnels.ms/",
+  uri: "https://instagram.hardz.my.id",
 });
 
 const authLink = setContext(async (_, { headers }) => {
