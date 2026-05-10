@@ -542,7 +542,7 @@ export default function Profile() {
         </ScrollView>
       </View>
 
-      <PostGrid posts={myPosts} />
+      <PostGrid posts={myPosts} userId={currentUser?._id} />
     </ScrollView>
   );
 }

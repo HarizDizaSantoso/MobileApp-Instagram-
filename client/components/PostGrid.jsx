@@ -1,11 +1,13 @@
 import { View, Image, Text, TouchableOpacity, useWindowDimensions } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { useState } from "react";
+import { useNavigation } from "@react-navigation/native";
 
-export default function PostGrid({ posts = [] }) {
+export default function PostGrid({ posts = [], userId }) {
   const { width } = useWindowDimensions();
   const imageSize = width / 3;
   const [activeTab, setActiveTab] = useState(0);
+  const navigation = useNavigation();
 
   const tabs = [
     { icon: "grid" },
@@ -42,11 +44,20 @@ export default function PostGrid({ posts = [] }) {
       {/* Post Grid */}
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
         {posts.map((post) => (
-          <Image
+          <TouchableOpacity
             key={post._id}
-            source={{ uri: post.imgUrl }}
-            style={{ width: imageSize, height: imageSize, borderWidth: 1, borderColor: "#111" }}
-          />
+            onPress={() =>
+              navigation.navigate("PostDetail", {
+                userId: userId || post.authorId,
+                postId: post._id,
+              })
+            }
+          >
+            <Image
+              source={{ uri: post.imgUrl }}
+              style={{ width: imageSize, height: imageSize, borderWidth: 1, borderColor: "#111" }}
+            />
+          </TouchableOpacity>
         ))}
         {posts.length === 0 && (
           <View style={{ flex: 1, alignItems: "center", paddingTop: 40, paddingBottom: 20 }}>

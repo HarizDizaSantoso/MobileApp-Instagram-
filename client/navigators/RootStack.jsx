@@ -6,6 +6,7 @@ import Search from "../screens/Search";
 import UserProfile from "../screens/UserProfile";
 import AddPost from "../screens/AddPost";
 import Comments from "../screens/Comments";
+import PostDetail from "../screens/PostDetail";
 import { useContext } from "react";
 import { AuthContext } from "../contexts/AuthContext";
 
@@ -41,6 +42,11 @@ export default function RootStack() {
           <Stack.Screen
             name="Comments"
             component={Comments}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="PostDetail"
+            component={PostDetail}
             options={{ headerShown: false }}
           />
         </>

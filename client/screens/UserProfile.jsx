@@ -146,7 +146,7 @@ export default function UserProfile() {
         </TouchableOpacity>
       </View>
 
-      <PostGrid posts={userPosts} />
+      <PostGrid posts={userPosts} userId={userId} />
 
     </ScrollView>
   );
