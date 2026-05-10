@@ -58,9 +58,7 @@ const GET_POSTS = gql`
 export default function Beranda() {
   const { loading, error, data, refetch } = useQuery(GET_POSTS);
   const { data: followingData } = useQuery(GET_FOLLOWING);
-
   const following = followingData?.getFollowing || [];
-
   const [fontsLoaded] = useFonts({ GrandHotel: GrandHotel_400Regular });
   if (!fontsLoaded) return null;
 
@@ -171,14 +169,23 @@ export default function Beranda() {
                 colors={["#f09433", "#e6683c", "#dc2743", "#cc2366", "#bc1888"]}
                 style={{ borderRadius: 42, padding: 3 }}
               >
-                <View style={{ borderRadius: 40, borderWidth: 2, borderColor: "#111" }}>
+                <View
+                  style={{
+                    borderRadius: 40,
+                    borderWidth: 2,
+                    borderColor: "#111",
+                  }}
+                >
                   <Image
                     source={{ uri: `https://i.pravatar.cc/100?u=${item._id}` }}
                     style={{ width: 75, height: 75, borderRadius: 37.5 }}
                   />
                 </View>
               </LinearGradient>
-              <Text style={{ color: "white", fontSize: 11, marginTop: 5 }} numberOfLines={1}>
+              <Text
+                style={{ color: "white", fontSize: 11, marginTop: 5 }}
+                numberOfLines={1}
+              >
                 {item.username}
               </Text>
             </View>

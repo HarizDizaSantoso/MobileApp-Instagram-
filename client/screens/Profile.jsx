@@ -15,7 +15,7 @@ import { AuthContext } from "../contexts/AuthContext";
 import { deleteItemAsync } from "expo-secure-store";
 import { useNavigation } from "@react-navigation/native";
 import PostGrid from "../components/PostGrid";
-import { gql, useApolloClient } from "@apollo/client";
+import { gql } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 
 const GET_USER = gql`
@@ -54,7 +54,6 @@ export default function Profile() {
   const { setIsSignedIn, currentUser } = useContext(AuthContext);
   const [menuVisible, setMenuVisible] = useState(false);
   const navigation = useNavigation();
-  const client = useApolloClient();
 
   const { data: userData } = useQuery(GET_USER, {
     variables: { _id: currentUser?._id },
@@ -72,7 +71,6 @@ export default function Profile() {
     await deleteItemAsync("token");
     setMenuVisible(false);
     setIsSignedIn(false);
-    client.clearStore();
   };
 
   const suggestions = [

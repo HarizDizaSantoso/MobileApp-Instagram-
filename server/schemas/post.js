@@ -100,13 +100,13 @@ const resolvers = {
       return result;
     },
 
-    likes: async (_,{_id,}, {authentication}) => {
-      const user = await authentication()
+    likes: async (_, { _id }, { authentication }) => {
+      const user = await authentication();
 
       const result = await PostModel.likes(_id, user.username);
       await redis.del("posts:all");
       return result;
-    }
+    },
   },
 };
 

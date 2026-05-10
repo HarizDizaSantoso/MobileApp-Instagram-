@@ -1,13 +1,13 @@
 import { ApolloClient, InMemoryCache, HttpLink } from "@apollo/client";
-import { SetContextLink } from "@apollo/client/link/context";
-import { getItem } from "expo-secure-store";
+import { setContext } from "@apollo/client/link/context";
+import { getItemAsync } from "expo-secure-store";
 
 const httpLink = new HttpLink({
-  uri: "https://instagram.hardz.my.id",
+  uri: "https://q200lj22-4000.asse.devtunnels.ms/",
 });
 
-const authLink = new SetContextLink(({ headers }) => {
-  const token = getItem("token");
+const authLink = setContext(async (_, { headers }) => {
+  const token = await getItemAsync("token");
   return {
     headers: {
       ...headers,
