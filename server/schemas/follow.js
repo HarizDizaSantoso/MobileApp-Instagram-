@@ -1,4 +1,3 @@
-const authentication = require("../middlewares/authentication");
 const FollowModel = require("../models/FollowModel");
 
 const typeDefs = `#graphql
@@ -10,23 +9,31 @@ const typeDefs = `#graphql
     updatedAt: String
   }
 
-  type Mutation { 
+  type Query {
+    getFollowing: [User]
+  }
+
+  type Mutation {
     follow(followingId: ID): String
   }
 `;
 
 const resolvers = {
-  Mutation: {
-    follow: async (parent, {followingId}, { authentication }) => {
+  Query: {
+    getFollowing: async (parent, args, { authentication }) => {
       const user = await authentication();
-
+      return await FollowModel.getFollowing(user._id);
+    },
+  },
+  Mutation: {
+    follow: async (parent, { followingId }, { authentication }) => {
+      const user = await authentication();
       return await FollowModel.addFollow(user._id, followingId);
     },
   },
 };
 
-
 module.exports = {
   followTypeDefs: typeDefs,
   followResolvers: resolvers,
-}
+};

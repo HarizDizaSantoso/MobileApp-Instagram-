@@ -21,7 +21,7 @@ const LOGIN = gql`
 `;
 
 export default function Login() {
-  const { setIsSignedIn } = useContext(AuthContext);
+  const { setIsSignedIn, setCurrentUser } = useContext(AuthContext);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [login, { loading }] = useMutation(LOGIN);
@@ -37,8 +37,10 @@ export default function Login() {
       });
 
       const token = result.data.login;
-      setItem("token", token);
+      await setItem("token", token);
 
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      setCurrentUser(payload);
       setIsSignedIn(true);
     } catch (error) {
       Alert.alert(error.message);

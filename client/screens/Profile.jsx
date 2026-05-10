@@ -13,12 +13,56 @@ import AntDesign from "@expo/vector-icons/AntDesign";
 import { useContext, useState } from "react";
 import { AuthContext } from "../contexts/AuthContext";
 import { deleteItemAsync } from "expo-secure-store";
+import { gql } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
+
+const GET_USER = gql`
+  query GetUserById($_id: ID) {
+    getUserById(_id: $_id) {
+      _id
+      name
+      username
+      email
+      following {
+        _id
+        username
+      }
+      followers {
+        _id
+        username
+      }
+    }
+  }
+`;
+
+const GET_ALL_POSTS = gql`
+  query GetAllPosts {
+    getAllPosts {
+      _id
+      imgUrl
+      authorId
+      content
+    }
+  }
+`;
 
 export default function Profile() {
   const { width } = useWindowDimensions();
   const imageSize = width / 3;
-  const { setIsSignedIn } = useContext(AuthContext);
+  const { setIsSignedIn, currentUser } = useContext(AuthContext);
   const [menuVisible, setMenuVisible] = useState(false);
+
+  const { data: userData } = useQuery(GET_USER, {
+    variables: { _id: currentUser?._id },
+    skip: !currentUser?._id,
+  });
+
+  const { data: postsData } = useQuery(GET_ALL_POSTS);
+
+  const profile = userData?.getUserById;
+  const myPosts = postsData?.getAllPosts?.filter(
+    (p) => p.authorId === currentUser?._id
+  ) || [];
 
   const handleLogout = async () => {
     await deleteItemAsync("token");
@@ -70,7 +114,7 @@ export default function Profile() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <Feather name="lock" size={14} color="white" />
           <Text style={{ color: "white", fontSize: 18, fontWeight: "bold" }}>
-            dizasss_
+            {profile?.username || currentUser?.username || ""}
           </Text>
           <Feather name="chevron-down" size={16} color="white" />
         </View>
@@ -156,26 +200,20 @@ export default function Profile() {
             }}
           >
             <View style={{ alignItems: "center" }}>
-              <Text
-                style={{ color: "white", fontSize: 18, fontWeight: "bold" }}
-              >
-                8
+              <Text style={{ color: "white", fontSize: 18, fontWeight: "bold" }}>
+                {myPosts.length}
               </Text>
               <Text style={{ color: "white", fontSize: 13 }}>posts</Text>
             </View>
             <View style={{ alignItems: "center" }}>
-              <Text
-                style={{ color: "white", fontSize: 18, fontWeight: "bold" }}
-              >
-                39
+              <Text style={{ color: "white", fontSize: 18, fontWeight: "bold" }}>
+                {profile?.followers?.length || 0}
               </Text>
               <Text style={{ color: "white", fontSize: 13 }}>followers</Text>
             </View>
             <View style={{ alignItems: "center" }}>
-              <Text
-                style={{ color: "white", fontSize: 18, fontWeight: "bold" }}
-              >
-                52
+              <Text style={{ color: "white", fontSize: 18, fontWeight: "bold" }}>
+                {profile?.following?.length || 0}
               </Text>
               <Text style={{ color: "white", fontSize: 13 }}>following</Text>
             </View>
@@ -534,20 +572,10 @@ export default function Profile() {
 
         {/* Photo Grid */}
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {[
-            "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300",
-            "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300",
-            "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=300",
-            "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300",
-            "https://images.unsplash.com/photo-1493770348161-369560ae357d?w=300",
-            "https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=300",
-            "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300",
-            "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300",
-            "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=300",
-          ].map((uri, index) => (
+          {myPosts.map((post) => (
             <Image
-              key={index}
-              source={{ uri }}
+              key={post._id}
+              source={{ uri: post.imgUrl }}
               style={{
                 width: imageSize,
                 height: imageSize,

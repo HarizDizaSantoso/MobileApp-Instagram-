@@ -6,6 +6,32 @@ class FollowModel {
     return database.collection("follows");
   }
 
+  static async getFollowing(followerId) {
+    const agg = [
+      {
+        $match: { followerId: new ObjectId(followerId) },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "followingId",
+          foreignField: "_id",
+          as: "following",
+        },
+      },
+      {
+        $unwind: "$following",
+      },
+      {
+        $replaceRoot: { newRoot: "$following" },
+      },
+      {
+        $project: { password: 0 },
+      },
+    ];
+    return await this.collection().aggregate(agg).toArray();
+  }
+
   static async addFollow(followerId, followingId) {
     const alreadyFollow = await this.collection().findOne({
       followerId: new ObjectId(followerId),
@@ -24,7 +50,7 @@ class FollowModel {
       updatedAt: new Date().toISOString(),
     });
 
-    return "Follow Success"
+    return "Follow Success";
   }
 }
 
