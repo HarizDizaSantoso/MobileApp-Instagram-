@@ -1,23 +1,70 @@
-[![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=23806127&assignment_repo_type=AssignmentRepo)
-# GC01
+# 📸 Instagram Clone
 
-## My Social Media App
+Aplikasi mobile clone Instagram dibangun dengan **React Native (Expo)** dan **GraphQL**.
 
-My Social Media App adalah sebuah aplikasi client(mobile)-server. Challenge ini juga merupakan salah satu aplikasi mobile pertama dan terakhir kamu, jadi kerjakan dengan baik sebagai bekal portofolio kamu. Pada challenge ini, kamu diminta untuk membuat aplikasi client(mobile)-server dengan detail sebagai berikut:
+---
 
-### Struktur Folder
-- [ ] server: untuk menyimpan aplikasi server GraphQL kamu 
-- [ ] app: untuk menyimpan aplikasi mobile React Native kamu
+## Alur Aplikasi
 
+```
+Buka App
+   │
+   ├── Belum login ──► Login / Register
+   │
+   └── Sudah login
+          │
+          ├── 🏠 Home Feed  ──► Like / Komentar / Follow
+          │
+          ├── 🔍 Explorer   ──► Browse konten berdasarkan kategori
+          │                         └── Search ──► Klik user ──► User Profile
+          │
+          ├── 📤 Tambah Post ──► Isi image URL + caption + tags ──► Share
+          │
+          └── 👤 Profile    ──► Lihat post sendiri / Logout
+```
 
-### Fitur
-- [ ] Fitur Register
-- [ ] Fitur Login
-- [ ] FItur Add Post
-- [ ] Fitur Show Post (berdasarkan yang paling baru)
-- [ ] Fitur Comment Post (Embedded Document)
-- [ ] Fitur search user berdasarkan nama atau username
-- [ ] Fitur follow
-- [ ] Menampilkan Followers dan Following dari setiap user (Reference with $lookup)
-- [ ] Fitur Like Post
-- [ ] Menampilkan total like dari setiap post
+---
+
+## Tampilan App
+
+### 🏠 Home Feed
+Stories dari akun yang kamu follow, feed post, like, dan komentar.
+
+<img src="./TampilanApp/HomePage.jpg" width="300" alt="Home Feed" />
+
+---
+
+### 🔍 Explorer
+Browse konten dengan kategori tag. Klik search bar untuk cari user.
+
+<img src="./TampilanApp/Explorer.jpg" width="300" alt="Explorer" />
+
+---
+
+### 🔎 Search User
+Cari pengguna berdasarkan username atau nama.
+
+| Kosong | Hasil Pencarian |
+|:------:|:---------------:|
+| <img src="./TampilanApp/search.jpg" width="250" alt="Search Empty" /> | <img src="./TampilanApp/SearchUser.jpg" width="250" alt="Search Result" /> |
+
+---
+
+### 👤 Profile
+Lihat profil sendiri — posts, followers, following, dan rekomendasi "Discover People".
+
+<img src="./TampilanApp/Profile.jpg" width="300" alt="Profile" />
+
+---
+
+### 👥 User Profile
+Lihat profil pengguna lain dan tombol Follow / Message.
+
+<img src="./TampilanApp/UserProfile.jpg" width="300" alt="User Profile" />
+
+---
+
+## Cara Jalankan
+
+Click here!!!
+https://expo.dev/preview/update?message=fix%28apollo%29%3A+update+GraphQL+endpoint+URL+and+refactor+authentication+link&updateRuntimeVersion=1.0.0&createdAt=2026-05-10T12%3A34%3A35.665Z&slug=exp&projectId=6942e559-c9aa-493c-b904-122d330b6eb9&group=a4ac059a-487c-4c3e-8019-949154648e0f
